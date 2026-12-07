@@ -1,0 +1,149 @@
+
+<div class="page-container">
+
+  <!-- En-tête -->
+  <header class="page-header">
+    <div>
+      <span class="page-eyebrow">ESPACE ADMINISTRATION</span>
+      <h1>Gestion des étudiants</h1>
+      <p>Consultez et gérez les inscriptions des élèves.</p>
+    </div>
+
+    <a class="add-button" routerLink="/eleves/nouveau">
+      <span>+</span>
+      Ajouter un élève
+    </a>
+  </header>
+
+  <!-- Recherche et compteur -->
+  <section class="toolbar">
+    <div class="search-container">
+      <span class="search-icon">⌕</span>
+      <input
+        type="text"
+        placeholder="Rechercher par nom, prénom ou email..."
+        [(ngModel)]="recherche"
+      >
+    </div>
+
+    @if (!chargement) {
+      <div class="student-count">
+        <strong>{{ elevesFiltres.length }}</strong>
+        <span>{{ elevesFiltres.length > 1 ? 'élèves' : 'élève' }}</span>
+      </div>
+    }
+  </section>
+
+  <!-- Erreur -->
+  @if (erreur) {
+    <div class="error-message">
+      {{ erreur }}
+    </div>
+  }
+
+  <!-- Chargement -->
+  @if (chargement) {
+    <div class="state-card">
+      <div class="loader"></div>
+      <p>Chargement des élèves...</p>
+    </div>
+  } @else {
+
+    <!-- Liste vide -->
+    @if (elevesFiltres.length === 0) {
+      <div class="state-card empty-state">
+        <div class="empty-icon">♧</div>
+        <h2>Aucun élève trouvé</h2>
+        <p>
+          @if (recherche) {
+            Aucun résultat ne correspond à votre recherche.
+          } @else {
+            Vous n'avez pas encore ajouté d'élève.
+          }
+        </p>
+
+        @if (!recherche) {
+          <a routerLink="/eleves/nouveau" class="empty-button">
+            Ajouter votre premier élève
+          </a>
+        }
+      </div>
+    } @else {
+
+      <!-- Tableau des élèves -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ÉTUDIANT</th>
+              <th>EMAIL</th>
+              <th>TÉLÉPHONE</th>
+              <th>DATE DE NAISSANCE</th>
+              <th class="actions-heading">ACTIONS</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (eleve of elevesFiltres; track eleve.id) {
+              <tr>
+                <td>
+                  <div class="student-identity">
+                    <div class="student-avatar">
+                      {{ eleve.prenom.charAt(0) }}{{ eleve.nom.charAt(0) }}
+                    </div>
+
+                    <div class="student-name">
+                      <strong>{{ eleve.prenom }} {{ eleve.nom }}</strong>
+                      <span>Étudiant</span>
+                    </div>
+                  </div>
+                </td>
+
+                <td class="student-email">
+                  {{ eleve.email }}
+                </td>
+
+                <td>
+                  {{ eleve.telephone || 'Non renseigné' }}
+                </td>
+
+                <td>
+                  {{ eleve.dateNaissance || 'Non renseignée' }}
+                </td>
+
+                <td>
+                  <div class="actions">
+                    <a
+                      class="edit-button"
+                      [routerLink]="['/eleves/modifier', eleve.id]"
+                    >
+                      Modifier
+                    </a>
+
+                    <button
+                      class="delete-button"
+                      type="button"
+                      (click)="supprimerEleve(eleve)"
+                      [disabled]="suppressionEnCours === eleve.id"
+                    >
+                      {{
+                        suppressionEnCours === eleve.id
+                          ? 'Suppression...'
+                          : 'Supprimer'
+                      }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <p class="list-footer">
+        Affichage de {{ elevesFiltres.length }}
+        {{ elevesFiltres.length > 1 ? 'élèves' : 'élève' }}
+      </p>
+    }
+  }
+</div>

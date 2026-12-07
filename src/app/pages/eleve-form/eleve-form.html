@@ -1,0 +1,66 @@
+
+<div class="page-container">
+
+  <header class="page-header">
+    <div>
+      @if (eleveId !== null) {
+        <h1>Modifier un élève</h1>
+        <p>Mettre à jour les informations de l'étudiant.</p>
+      } @else {
+        <h1>Nouvel élève</h1>
+        <p>Ajouter un étudiant dans votre établissement.</p>
+      }
+    </div>
+
+    <a routerLink="/eleves">
+      ← Retour à la liste
+    </a>
+  </header>
+
+  <form [formGroup]="formulaire" (ngSubmit)="ajouterEleve()">
+
+    <div>
+      <label>Nom</label>
+      <input type="text" formControlName="nom">
+    </div>
+
+    <div>
+      <label>Prénom</label>
+      <input type="text" formControlName="prenom">
+    </div>
+
+    <div>
+      <label>Email</label>
+      <input type="email" formControlName="email">
+    </div>
+
+    <div>
+      <label>Téléphone</label>
+      <input type="text" formControlName="telephone">
+    </div>
+
+    <div>
+      <label>Date de naissance</label>
+      <input type="date" formControlName="dateNaissance">
+    </div>
+
+    @if (erreur) {
+      <p class="error-message">{{ erreur }}</p>
+    }
+
+    <div class="form-actions">
+      <a routerLink="/eleves">Annuler</a>
+
+      <button type="submit" [disabled]="enregistrement">
+        @if (enregistrement) {
+          Enregistrement...
+        } @else if (eleveId !== null) {
+          Enregistrer les modifications
+        } @else {
+          Ajouter l'élève
+        }
+      </button>
+    </div>
+
+  </form>
+</div>
